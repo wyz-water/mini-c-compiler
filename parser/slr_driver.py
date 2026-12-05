@@ -1,9 +1,9 @@
-"""Internal recognizer for scanner tokens using a prebuilt SLR table."""
+"""Internal driver for scanner tokens using a prebuilt SLR table."""
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 
 from parser.first_follow import EOF
-from parser.grammar import Grammar
+from parser.grammar import Grammar, Production
 from parser.slr import Accept, Reduce, Shift, SLRTable
 from shared.models import Token
 
@@ -46,6 +46,15 @@ def _validate_token_stream(tokens: Sequence[Token]) -> None:
 
 def run_slr(grammar: Grammar, table: SLRTable, tokens: Sequence[Token]) -> tuple[int, ...]:
     """Return original production IDs in reduction order on acceptance."""
+    return tuple(
+        step.id for step in _slr_steps(grammar, table, tokens) if isinstance(step, Production)
+    )
+
+
+def _slr_steps(
+    grammar: Grammar, table: SLRTable, tokens: Sequence[Token],
+) -> Iterator[Token | Production]:
+    """Yield the shifted token or reduced production after a valid transition."""
     if _EOF_KIND in grammar.terminals:
         raise ValueError("Grammar terminal 'EOF' is reserved by the scanner token interface")
     _validate_token_stream(tokens)
@@ -54,7 +63,6 @@ def run_slr(grammar: Grammar, table: SLRTable, tokens: Sequence[Token]) -> tuple
 
     productions = {production.id: production for production in grammar.productions}
     states = [0]
-    reductions: list[int] = []
     position = 0
 
     while True:
@@ -80,6 +88,7 @@ def run_slr(grammar: Grammar, table: SLRTable, tokens: Sequence[Token]) -> tuple
                 raise RuntimeError("SLR table attempts to shift EOF")
             next_state = action.state
             position += 1
+            step: Token | Production = token
         elif isinstance(action, Reduce):
             production = productions.get(action.production_id)
             if production is None:
@@ -92,14 +101,15 @@ def run_slr(grammar: Grammar, table: SLRTable, tokens: Sequence[Token]) -> tuple
             next_state = table.goto.get((states[-1], production.lhs))
             if next_state is None:
                 raise RuntimeError(f"Missing SLR GOTO from state {states[-1]} on {production.lhs!r}")
-            reductions.append(production.id)
+            step = production
         elif isinstance(action, Accept):
             if lookahead is not EOF:
                 raise RuntimeError("SLR table attempts to accept before EOF")
-            return tuple(reductions)
+            return
         else:
             raise RuntimeError(f"Unknown SLR action: {action!r}")
 
         if not 0 <= next_state < len(table.states):
             raise RuntimeError(f"SLR transition from state {state} targets invalid state {next_state}")
         states.append(next_state)
+        yield step
