@@ -1,0 +1,45 @@
+{
+  "start": "S",
+  "productions": [
+    {"id": 1, "lhs": "S", "rhs": ["Program"]},
+    {"id": 2, "lhs": "Program", "rhs": ["StatementList"]},
+    {"id": 3, "lhs": "StatementList", "rhs": ["Statement", "StatementList"]},
+    {"id": 4, "lhs": "StatementList", "rhs": []},
+
+    {"id": 5, "lhs": "Statement", "rhs": ["VarDecl"]},
+    {"id": 6, "lhs": "Statement", "rhs": ["AssignStmt"]},
+    {"id": 7, "lhs": "Statement", "rhs": ["IfStmt"]},
+    {"id": 8, "lhs": "Statement", "rhs": ["WhileStmt"]},
+    {"id": 9, "lhs": "Statement", "rhs": ["ReadStmt"]},
+    {"id": 10, "lhs": "Statement", "rhs": ["WriteStmt"]},
+    {"id": 11, "lhs": "Statement", "rhs": ["CompoundStmt"]},
+
+    {"id": 12, "lhs": "VarDecl", "rhs": ["INT", "IDENT", "SEMI"]},
+    {"id": 13, "lhs": "VarDecl", "rhs": ["INT", "IDENT", "ASSIGN", "Expr", "SEMI"]},
+    {"id": 14, "lhs": "AssignStmt", "rhs": ["IDENT", "ASSIGN", "Expr", "SEMI"]},
+    {"id": 15, "lhs": "CompoundStmt", "rhs": ["LBRACE", "StatementList", "RBRACE"]},
+    {"id": 16, "lhs": "IfStmt", "rhs": ["IF", "LPAREN", "Expr", "RPAREN", "Statement"]},
+    {"id": 17, "lhs": "IfStmt", "rhs": ["IF", "LPAREN", "Expr", "RPAREN", "Statement", "ELSE", "Statement"]},
+    {"id": 18, "lhs": "WhileStmt", "rhs": ["WHILE", "LPAREN", "Expr", "RPAREN", "Statement"]},
+    {"id": 19, "lhs": "ReadStmt", "rhs": ["READ", "LPAREN", "IDENT", "RPAREN", "SEMI"]},
+    {"id": 20, "lhs": "WriteStmt", "rhs": ["WRITE", "LPAREN", "Expr", "RPAREN", "SEMI"]},
+
+    {"id": 21, "lhs": "Expr", "rhs": ["RelExpr"]},
+    {"id": 22, "lhs": "RelExpr", "rhs": ["AddExpr", "LT", "AddExpr"]},
+    {"id": 23, "lhs": "RelExpr", "rhs": ["AddExpr", "GT", "AddExpr"]},
+    {"id": 24, "lhs": "RelExpr", "rhs": ["AddExpr", "EQ", "AddExpr"]},
+    {"id": 25, "lhs": "RelExpr", "rhs": ["AddExpr", "NE", "AddExpr"]},
+    {"id": 26, "lhs": "RelExpr", "rhs": ["AddExpr", "LE", "AddExpr"]},
+    {"id": 27, "lhs": "RelExpr", "rhs": ["AddExpr", "GE", "AddExpr"]},
+    {"id": 28, "lhs": "RelExpr", "rhs": ["AddExpr"]},
+    {"id": 29, "lhs": "AddExpr", "rhs": ["AddExpr", "PLUS", "Term"]},
+    {"id": 30, "lhs": "AddExpr", "rhs": ["AddExpr", "MINUS", "Term"]},
+    {"id": 31, "lhs": "AddExpr", "rhs": ["Term"]},
+    {"id": 32, "lhs": "Term", "rhs": ["Term", "MUL", "Factor"]},
+    {"id": 33, "lhs": "Term", "rhs": ["Term", "DIV", "Factor"]},
+    {"id": 34, "lhs": "Term", "rhs": ["Factor"]},
+    {"id": 35, "lhs": "Factor", "rhs": ["IDENT"]},
+    {"id": 36, "lhs": "Factor", "rhs": ["NUMBER"]},
+    {"id": 37, "lhs": "Factor", "rhs": ["LPAREN", "Expr", "RPAREN"]}
+  ]
+}

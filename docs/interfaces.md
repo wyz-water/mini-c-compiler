@@ -43,13 +43,43 @@ tokens = scanner.scan(source_code)  # -> list[Token]
 | `Identifier` | 变量名 | 无 |
 | `Number` | 整数 | 无 |
 
-注意：这是一份建议的精简 AST 约定。B/C 应在第一次开发会确认，并共同处理 `if-else`、空语句序列等情况。
+Parser 返回上述精简 AST；与 C 的接口仍需按本文件开头的协作约定确认。`else` 绑定最近的未匹配 `if`，空程序和空块分别返回空的 `Program` 和 `Block`。数字节点的值为整数：转换前去除前导零，剩余有效数字仍受 Python 整数转换的 digit limit 约束。
 
-约定的调用形式（待开发）：
+调用 `from parser import parse` 后，`parse(tokens)` 接收 `Token` 序列并返回 `ASTNode`。每个 Token 的 `kind` 是非空字符串，`lexeme` 是字符串，行列是从 1 开始的整数；序列必须以恰好一个 `kind="EOF"`、`lexeme=""` 的 Token 结束。扫描器会补上 EOF。
 
-```python
-ast = parser.parse(tokens)          # -> ASTNode
+语法错误和不符合输入契约的 Token 会引发 `parser.slr_driver.ParseError`，其 `phase`、`line`、`column`、`message` 可供调用方读取；语法错误位置是当前前瞻 Token 的位置。扫描阶段的非法字符引发 `lexer.scanner.LexicalError`，`phase` 为 `lexer`，与 Parser 错误区分。
+
+在仓库根目录运行以下示例，使用项目虚拟环境读取 `examples/basic.mc`：
+
+```bash
+.venv/bin/python - <<'PY'
+from pathlib import Path
+from lexer.scanner import LexerGenerator
+from parser import parse
+
+scanner = LexerGenerator.from_json().build()
+tokens = scanner.scan(Path("examples/basic.mc").read_text(encoding="utf-8"))
+ast = parse(tokens)
+print(len(tokens), tokens[-1].kind, tokens[-1].line, tokens[-1].column)
+print(ast.kind, [child.kind for child in ast.children])
+PY
 ```
+
+预期输出：
+
+```text
+17 EOF 4 1
+Program ['VarDecl', 'Assign', 'Write']
+```
+
+可在仓库根目录运行以下验收命令：
+
+```bash
+.venv/bin/python -m pytest tests/test_grammar.py tests/test_first_follow.py tests/test_lr0.py tests/test_slr.py tests/test_slr_driver.py tests/test_mini_c_ast.py
+.venv/bin/python -m pytest
+```
+
+这些测试覆盖非 mini-C 文法、悬挂 `else`、语法错误和 AST。语法规则格式及加载器的推断限制见 [`rules/README.md`](../rules/README.md)。
 
 ## C → D：三地址代码
 
