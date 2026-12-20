@@ -1,6 +1,6 @@
 # 答辩演练与验收记录
 
-基线为 feature/integration 的 dcc669c，Windows、Python 3.12.10。以下记录只覆盖实际运行的阶段。答辩安排为演讲 10 分钟，问答 5 分钟。
+基线为 feature/integration 的 3ef3bfd，Windows、Python 3.12.10。以下记录只覆盖实际运行的阶段。答辩安排为演讲 10 分钟，问答 5 分钟。
 
 ## 从规则到输出
 
@@ -10,23 +10,18 @@
 4. 正式答辩再运行覆盖所有语句的综合源文件。每次在新目录中保存源文件副本、tokens.txt、ast.html、ast.dot 和真实中间代码。HTML 可离线展示。output 受 Git 忽略，需另行备份。
 5. 用 examples/errors/illegal.mc 和 examples/errors/missing_semi.mc 展示错误定位，并打开 errors.txt。缺少分号时语法分析器标出发现问题的前瞻符号。
 
-## 综合验收基线
+## 综合验收
 
-本地演练在 examples/control.mc 前增加变量 x 的整型声明并初始化为 2，再读入 x。分支比较 x 与 5，循环比较 x 与 10，每轮执行加一赋值。此样例用于检查语法结构，未执行输入输出。团队定稿时可改用有明确计算目的的自编程序。
+在项目根目录运行 `python main.py examples/sum.mc`。程序声明 n 和 sum，读入 n。负数分支输出 0，否则在循环里累加并递减 n，最后输出 sum。命令行只生成中间代码，不会提示输入 n。
 
 | 检查 | 实测 |
 | --- | --- |
-| 生成分析表 | 424 个 ACTION 项、107 个 GOTO 项 |
-| 扫描综合源程序 | 46 个 Token，含 EOF |
-| 可视化 | AST 遍历及 HTML 均为 22 个节点，含声明、赋值、分支、循环、读、写 |
-| 非法字符 | lexer，第 1 行第 9 列 |
-| 缺分号 | parser，第 2 行第 1 列 |
-| write 中连续比较 a < b < c | parser，第 1 行第 13 列，第二个小于号 |
-| python -m pytest -q -rs | 154 通过，1 跳过，等待真实 IR |
+| 求和样例 | 55 个 Token（含 EOF）、28 个 AST 节点、18 条四元式和 18 行三地址代码 |
+| basic.mc | CLI 测试逐行核对 4 条真实四元式与三地址代码 |
+| control.mc | test_actual_control_ir 逐条核对 14 条真实四元式 |
+| python -m pytest -q -rs | 171 通过，0 跳过 |
+| 错误样例 | 非法字符定位 1 行 9 列，缺少分号定位 2 行 1 列 |
 
-## C 接入后的放行条件
+展示时并排打开 source 文件 examples/sum.mc、tokens.txt、ast.html、quadruples.txt 和 tac.txt。解释 t1 判断负数，JZ 在条件为假时跳至 L1。L3 是循环入口，回跳后重新计算 t2。L4 后输出累加结果，L2 是整个分支的出口。负数路径直接跳到 L2，避免重复输出。
 
-- 确认 compiler.generate 已导出。前端模式退出码也可能为 0，不能只看退出码。
-- 运行 python -m pytest tests/test_control_flow.py -v，确认 test_actual_control_ir 执行且通过。14 条四元式只适用于原始 control.mc。
-- 对综合程序检查 quadruples.txt、tac.txt。先计算比较结果，再用 JZ 跳到假分支或循环出口。检查循环回跳、标签定义、赋值方向和读写位置。
-- 重新执行全套测试，保存实际结果并记录提交号。若 IR 尚不可用，演示材料须明确标明缺项。
+另用临时脚本模拟执行此次导出的四元式，输入 -3、0、1、5、100，分别得到 0、0、1、15、5050。模拟器未随项目交付。此项检查只覆盖该示例，不代表已实现机器码生成。

@@ -16,6 +16,7 @@ Python 3.11 开发的 mini-C 编译器课程项目。
 ```bash
 python main.py
 python main.py examples/control.mc -o output
+python main.py examples/sum.mc
 python main.py examples/errors/illegal.mc
 python main.py examples/errors/missing_semi.mc
 python -m pytest -q -rs
