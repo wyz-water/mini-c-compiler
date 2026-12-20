@@ -1,6 +1,6 @@
 # 答辩演练与验收记录
 
-基线为 feature/integration 的 dcc669c，Windows、Python 3.12.10。以下记录只覆盖实际运行的阶段。课程建议演讲 10 分钟，问答 5 分钟。
+基线为 feature/integration 的 dcc669c，Windows、Python 3.12.10。以下记录只覆盖实际运行的阶段。答辩安排为演讲 10 分钟，问答 5 分钟。
 
 ## 从规则到输出
 
