@@ -52,11 +52,7 @@ def compile_file(path: Path, output: Path) -> int:
         except (OSError, subprocess.CalledProcessError) as error:
             print(f"PNG 导出失败，仍可查看 HTML 图。{error}", file=sys.stderr)
 
-    generate = getattr(compiler, "generate", None)
-    if generate is None:
-        print("仅完成前端分析。当前版本尚未提供 compiler.generate，已跳过三地址代码。")
-        return 0
-    rows = generate(ast)
+    rows = compiler.generate(ast)
     save("quadruples.txt", "".join(format_quad(q) + "\n" for q in rows))
     save("tac.txt", "".join(format_tac(q) + "\n" for q in rows))
     print(f"已生成 {len(rows)} 条四元式和对应三地址代码。")

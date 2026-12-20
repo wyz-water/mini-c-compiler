@@ -22,7 +22,6 @@ def test_control_structure(program):
     assert loop.children[1].children[0].kind == "Assign"
 
 
-@pytest.mark.skipif(not hasattr(compiler, "generate"), reason="Awaiting C's compiler.generate")
 def test_actual_control_ir(program):
     assert compiler.generate(program) == [
         Q("<", "x", 5, "t1"), Q("JZ", "t1", None, "L1"),

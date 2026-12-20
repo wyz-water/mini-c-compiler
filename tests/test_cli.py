@@ -1,8 +1,6 @@
 import pytest
 
-import compiler
 from main import main
-from shared.models import Quadruple
 
 
 @pytest.mark.parametrize("code, location", [
@@ -20,26 +18,25 @@ def test_diagnostics(tmp_path, code, location, capsys):
 
 
 def test_frontend(tmp_path, monkeypatch):
-    monkeypatch.delattr(compiler, "generate", raising=False)
     monkeypatch.setattr("main.shutil.which", lambda name: None)
     assert main(["-o", str(tmp_path)]) == 0
     folder, = tmp_path.iterdir()
     assert "EOF" in (folder / "tokens.txt").read_text(encoding="utf-8")
     assert "VarDecl" in (folder / "ast.html").read_text(encoding="utf-8")
     assert (folder / "ast.dot").exists()
-    assert not (folder / "tac.txt").exists()
+    assert (folder / "tac.txt").exists()
 
 
-def test_ir_contract(tmp_path, monkeypatch):
-    def generate(ast):
-        assert [child.kind for child in ast.children] == ["VarDecl", "Assign", "Write"]
-        return [Quadruple("WRITE", "a")]
-
-    monkeypatch.setattr(compiler, "generate", generate, raising=False)
+def test_ir_contract(tmp_path):
     assert main(["-o", str(tmp_path)]) == 0
     folder, = tmp_path.iterdir()
-    assert (folder / "tac.txt").read_text() == "write a\n"
-    assert (folder / "quadruples.txt").read_text() == "('WRITE', 'a', None, None)\n"
+    assert (folder / "tac.txt").read_text().splitlines() == [
+        "a = 2", "t1 = a + 3", "a = t1", "write a",
+    ]
+    assert (folder / "quadruples.txt").read_text().splitlines() == [
+        "('=', 2, None, 'a')", "('+', 'a', 3, 't1')",
+        "('=', 't1', None, 'a')", "('WRITE', 'a', None, None)",
+    ]
 
 
 def test_missing_file(tmp_path):
