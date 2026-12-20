@@ -1,6 +1,8 @@
 """Run the mini-C compiler and keep each run's artifacts together."""
 
 import argparse
+from dataclasses import dataclass, field
+from shared.models import Token, ASTNode, Quadruple
 from pathlib import Path
 import shutil
 import subprocess
@@ -22,40 +24,61 @@ def diagnostic(path, source, error):
             f"{line.expandtabs(4)}\n{' ' * indent}^\n")
 
 
-def compile_file(path: Path, output: Path) -> int:
-    source = path.read_text(encoding="utf-8-sig")
+@dataclass
+class Compilation:
+    folder: Path
+    tokens: list[Token] = field(default_factory=list)
+    ast: ASTNode | None = None
+    rows: list[Quadruple] = field(default_factory=list)
+    error: LexicalError | ParseError | None = None
+    warning: str = ""
+
+
+def compile_source(source: str, path: Path, output: Path) -> Compilation:
     output.mkdir(parents=True, exist_ok=True)
     folder = Path(mkdtemp(prefix=f"{path.stem}-", dir=output))
-    print(f"输出目录 {folder}")
+    result = Compilation(folder)
 
     def save(name, data):
         (folder / name).write_text(data, encoding="utf-8")
 
+    save("source.mc", source)
     try:
-        tokens = LexerGenerator.from_json().build().scan(source)
+        result.tokens = tokens = LexerGenerator.from_json().build().scan(source)
         save("tokens.txt", "".join(
             f"{t.line}:{t.column}\t{t.kind}\t{t.lexeme!r}\n" for t in tokens))
-        ast = parse(tokens)
+        result.ast = ast = parse(tokens)
     except (LexicalError, ParseError) as error:
         message = diagnostic(path, source, error)
         save("errors.txt", message)
-        print(message, file=sys.stderr, end="")
-        return 1
+        result.error = error
+        return result
 
     html, graph = render_tree(ast)
     save("ast.html", html)
     save("ast.dot", graph.source)
-    print(f"前端分析成功，共 {len(tokens)} 个 Token（含 EOF）。打开 ast.html 查看语法树。")
     if shutil.which("dot"):
         try:
             (folder / "ast.png").write_bytes(graph.pipe(format="png"))
         except (OSError, subprocess.CalledProcessError) as error:
-            print(f"PNG 导出失败，仍可查看 HTML 图。{error}", file=sys.stderr)
+            result.warning = f"PNG 导出失败，仍可查看 HTML 图。{error}"
 
-    rows = compiler.generate(ast)
+    result.rows = rows = compiler.generate(ast)
     save("quadruples.txt", "".join(format_quad(q) + "\n" for q in rows))
     save("tac.txt", "".join(format_tac(q) + "\n" for q in rows))
-    print(f"已生成 {len(rows)} 条四元式和对应三地址代码。")
+    return result
+
+
+def compile_file(path: Path, output: Path) -> int:
+    source = path.read_text(encoding="utf-8-sig")
+    result = compile_source(source, path, output)
+    print(f"输出目录 {result.folder}")
+    if result.error:
+        print(diagnostic(path, source, result.error), file=sys.stderr, end="")
+        return 1
+    if result.warning:
+        print(result.warning, file=sys.stderr)
+    print(f"{len(result.tokens)} 个 Token（含 EOF），{len(result.rows)} 条四元式。打开 ast.html 查看语法树。")
     return 0
 
 
