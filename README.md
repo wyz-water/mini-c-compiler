@@ -2,7 +2,7 @@
 
 Python 3.11 开发的 mini-C 编译器课程项目。
 
-## 计划功能
+## 已实现功能
 
 - 读取词法规则，构造 NFA / DFA / 最小化 DFA，扫描源程序得到 Token
 - 读取上下文无关文法，生成 SLR(1) 分析表并构造 AST
@@ -27,7 +27,7 @@ python -m pytest -q -rs
 
 ### 中间代码联调
 
-按[接口文档](docs/interfaces.md)使用公共数据类型。若 compiler 导出 generate(ast)，自动生成 quadruples.txt 和 tac.txt。否则仅完成前端分析，成功退出码仍为 0，测试中真实 IR 对照项会跳过。
+当前版本通过 compiler.generate(ast) 生成 quadruples.txt 和 tac.txt。参见[接口文档](docs/interfaces.md)、[四元式约定](docs/ir_ops.md)和[验收记录](docs/acceptance.md)。
 
 按 C 提供的约定，比较结果存入临时变量再用 JZ 判断。赋值从 arg1 写入 result，LABEL 名在 arg1，JMP 和 JZ 的目标在 result。READ 写入 result，WRITE 读取 arg1。examples/control.mc 对应分支与循环示例，tests/test_control_flow.py 核对全部 14 条指令。
 
