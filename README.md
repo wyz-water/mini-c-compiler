@@ -9,7 +9,27 @@ Python 3.11 开发的 mini-C 编译器课程项目。
 - 从 AST 生成三地址代码
 - 展示 AST、错误报告、测试结果
 
-**当前状态：Parser 已实现；接口、示例与验收命令见 [接口文档](docs/interfaces.md) 的 B → C 一节。**
+## 运行与验收
+
+在项目根目录激活虚拟环境并安装下方依赖后运行。默认读取 examples/basic.mc。
+
+```bash
+python main.py
+python main.py examples/control.mc -o output
+python main.py examples/errors/illegal.mc
+python main.py examples/errors/missing_semi.mc
+python -m pytest -q -rs
+```
+
+每次在输出目录创建独立子目录，路径打印在终端。正常输入可查看 tokens.txt、离线树图 ast.html 和 ast.dot。系统 PATH 中有 Graphviz 的 dot 时还会尝试生成 ast.png。
+
+后两个错误示例预期退出码为 1，分别定位到第 1 行第 9 列和第 2 行第 1 列。终端和 errors.txt 显示错误阶段、行列、源码与指针。
+
+### 中间代码联调
+
+按[接口文档](docs/interfaces.md)使用公共数据类型。若 compiler 导出 generate(ast)，自动生成 quadruples.txt 和 tac.txt。否则仅完成前端分析，成功退出码仍为 0，测试中真实 IR 对照项会跳过。
+
+按 C 提供的约定，比较结果存入临时变量再用 JZ 判断。赋值从 arg1 写入 result，LABEL 名在 arg1，JMP 和 JZ 的目标在 result。READ 写入 result，WRITE 读取 arg1。examples/control.mc 对应分支与循环示例，tests/test_control_flow.py 核对全部 14 条指令。
 
 ## 环境
 
@@ -56,3 +76,4 @@ Graphviz 的 Python 包不等于系统 `dot` 可执行程序。
 ## 学术规范
 
 核心编译算法须由团队理解并自主实现。README 与公共接口模板不替代算法实现。
+
