@@ -86,14 +86,16 @@ Program ['VarDecl', 'Assign', 'Write']
 使用 `Quadruple(op, arg1, arg2, result)`。
 例如 `t1 = 3 * 4` 可表示为 `Quadruple("*", 3, 4, "t1")`。
 
-约定的调用形式（待开发）：
+调用形式（已实现）：
 
 ```python
-quadruples = ir_generator.generate(ast)  # -> list[Quadruple]
+from compiler import generate
+
+quadruples = generate(ast)  # -> list[Quadruple]
 ```
 
-跳转、标签、读写四元式的 op 命名，需在 C 与 D 之间另行明确，
-不要在开发中各自发明不一致的格式。
+跳转、标签、读写四元式的 op 命名已由 C 与 D 确认定稿，
+见 [三地址代码四元式约定](ir_ops.md)。
 
 ## D：可视化、输出与测试
 
