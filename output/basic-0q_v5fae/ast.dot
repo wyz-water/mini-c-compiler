@@ -1,0 +1,27 @@
+digraph AST {
+	node [shape=box style="rounded,filled"]
+	n0 [label=Program fillcolor="#bbdafe"]
+	n1 [label="VarDecl
+a" fillcolor="#a7f3d0"]
+	n0 -> n1
+	n2 [label="Number
+2" fillcolor="#fef3c7"]
+	n1 -> n2
+	n3 [label="Assign
+a" fillcolor="#a7f3d0"]
+	n0 -> n3
+	n4 [label="BinaryOp
++" fillcolor="#ddd6fe"]
+	n3 -> n4
+	n5 [label="Identifier
+a" fillcolor="#fef3c7"]
+	n4 -> n5
+	n6 [label="Number
+3" fillcolor="#fef3c7"]
+	n4 -> n6
+	n7 [label=Write fillcolor="#a7f3d0"]
+	n0 -> n7
+	n8 [label="Identifier
+a" fillcolor="#fef3c7"]
+	n7 -> n8
+}

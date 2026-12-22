@@ -1,0 +1,78 @@
+digraph AST {
+	node [shape=box style="rounded,filled"]
+	n0 [label=Program fillcolor="#bbdafe"]
+	n1 [label="VarDecl
+n" fillcolor="#a7f3d0"]
+	n0 -> n1
+	n2 [label="VarDecl
+sum" fillcolor="#a7f3d0"]
+	n0 -> n2
+	n3 [label="Number
+0" fillcolor="#fef3c7"]
+	n2 -> n3
+	n4 [label="Read
+n" fillcolor="#a7f3d0"]
+	n0 -> n4
+	n5 [label=If fillcolor="#fed7aa"]
+	n0 -> n5
+	n6 [label="BinaryOp
+<" fillcolor="#ddd6fe"]
+	n5 -> n6
+	n7 [label="Identifier
+n" fillcolor="#fef3c7"]
+	n6 -> n7
+	n8 [label="Number
+0" fillcolor="#fef3c7"]
+	n6 -> n8
+	n9 [label=Block fillcolor="#bbdafe"]
+	n5 -> n9
+	n10 [label=Write fillcolor="#a7f3d0"]
+	n9 -> n10
+	n11 [label="Number
+0" fillcolor="#fef3c7"]
+	n10 -> n11
+	n12 [label=Block fillcolor="#bbdafe"]
+	n5 -> n12
+	n13 [label=While fillcolor="#fed7aa"]
+	n12 -> n13
+	n14 [label="BinaryOp
+>" fillcolor="#ddd6fe"]
+	n13 -> n14
+	n15 [label="Identifier
+n" fillcolor="#fef3c7"]
+	n14 -> n15
+	n16 [label="Number
+0" fillcolor="#fef3c7"]
+	n14 -> n16
+	n17 [label=Block fillcolor="#bbdafe"]
+	n13 -> n17
+	n18 [label="Assign
+sum" fillcolor="#a7f3d0"]
+	n17 -> n18
+	n19 [label="BinaryOp
++" fillcolor="#ddd6fe"]
+	n18 -> n19
+	n20 [label="Identifier
+sum" fillcolor="#fef3c7"]
+	n19 -> n20
+	n21 [label="Identifier
+n" fillcolor="#fef3c7"]
+	n19 -> n21
+	n22 [label="Assign
+n" fillcolor="#a7f3d0"]
+	n17 -> n22
+	n23 [label="BinaryOp
+-" fillcolor="#ddd6fe"]
+	n22 -> n23
+	n24 [label="Identifier
+n" fillcolor="#fef3c7"]
+	n23 -> n24
+	n25 [label="Number
+1" fillcolor="#fef3c7"]
+	n23 -> n25
+	n26 [label=Write fillcolor="#a7f3d0"]
+	n12 -> n26
+	n27 [label="Identifier
+sum" fillcolor="#fef3c7"]
+	n26 -> n27
+}

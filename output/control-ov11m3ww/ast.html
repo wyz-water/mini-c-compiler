@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>Mini-C AST</title><style>
+body {background:#f6f8fc;color:#15304b;font:16px system-ui;margin:32px}
+ul {display:flex;justify-content:center;list-style:none;padding:0;margin:0}
+body>ul {width:max-content;margin:auto}
+li {position:relative;text-align:center;padding:24px 6px 0}
+li:before,li:after {content:'';position:absolute;top:0;right:50%;
+ width:50%;height:24px;border-top:1px solid #8296aa}
+li:after {right:auto;left:50%;border-left:1px solid #8296aa}
+li:first-child:before,li:last-child:after {border:none}
+li:last-child:before {border-right:1px solid #8296aa}
+li:first-child:after,li:last-child:before {border-top:none}
+body>ul>li:before {display:none}
+span {display:inline-block;padding:9px 15px;border-radius:8px;
+ box-shadow:0 1px 3px #15304b22;white-space:pre;font-weight:600}
+li>ul:before {content:'';position:absolute;bottom:100%;left:50%;
+ height:24px;border-left:1px solid #8296aa}
+li>ul {position:relative;margin-top:24px}
+</style><ul><li><span style="background:#bbdafe">Program</span><ul><li><span style="background:#fed7aa">If</span><ul><li><span style="background:#ddd6fe">BinaryOp
+&lt;</span><ul><li><span style="background:#fef3c7">Identifier
+x</span></li><li><span style="background:#fef3c7">Number
+5</span></li></ul></li><li><span style="background:#bbdafe">Block</span><ul><li><span style="background:#a7f3d0">Write</span><ul><li><span style="background:#fef3c7">Identifier
+x</span></li></ul></li></ul></li><li><span style="background:#bbdafe">Block</span><ul><li><span style="background:#a7f3d0">Read
+x</span></li></ul></li></ul></li><li><span style="background:#fed7aa">While</span><ul><li><span style="background:#ddd6fe">BinaryOp
+&lt;</span><ul><li><span style="background:#fef3c7">Identifier
+x</span></li><li><span style="background:#fef3c7">Number
+10</span></li></ul></li><li><span style="background:#bbdafe">Block</span><ul><li><span style="background:#a7f3d0">Assign
+x</span><ul><li><span style="background:#ddd6fe">BinaryOp
++</span><ul><li><span style="background:#fef3c7">Identifier
+x</span></li><li><span style="background:#fef3c7">Number
+1</span></li></ul></li></ul></li></ul></li></ul></li></ul></li></ul>

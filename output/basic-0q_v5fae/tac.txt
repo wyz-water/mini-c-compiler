@@ -1,0 +1,4 @@
+a = 2
+t1 = a + 3
+a = t1
+write a

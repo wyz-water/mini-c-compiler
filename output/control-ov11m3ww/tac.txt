@@ -1,0 +1,14 @@
+t1 = x < 5
+ifFalse t1 goto L1
+write x
+goto L2
+L1:
+read x
+L2:
+L3:
+t2 = x < 10
+ifFalse t2 goto L4
+t3 = x + 1
+x = t3
+goto L3
+L4:
